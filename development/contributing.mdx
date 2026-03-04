@@ -1,0 +1,445 @@
+---
+title: 'Contributing Guide'
+description: 'Learn how to contribute to DevJobs and set up your development environment'
+---
+
+## Getting Started
+
+### Prerequisites
+
+Before you begin, ensure you have the following installed:
+- **Node.js** (v18 or higher recommended)
+- **npm** (comes with Node.js)
+- **Git** for version control
+
+### Setting Up Development Environment
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd source
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Start the development server**
+   ```bash
+   npm run dev
+   ```
+   
+   The application will be available at `http://localhost:5173`
+
+4. **Verify the setup**
+   - Open the URL in your browser
+   - Check that the application loads correctly
+   - Try navigating between pages
+
+## Available Scripts
+
+The project includes several npm scripts for development:
+
+### Development
+
+```bash
+npm run dev
+```
+Starts the Vite development server with hot module replacement (HMR). Changes to your code will instantly reflect in the browser.
+
+### Building
+
+```bash
+npm run build
+```
+Creates an optimized production build in the `dist/` directory. This command:
+- Bundles all JavaScript and CSS
+- Minifies and optimizes assets
+- Generates static files ready for deployment
+
+### Preview
+
+```bash
+npm run preview
+```
+Serves the production build locally for testing before deployment. Run `npm run build` first.
+
+### Linting
+
+```bash
+npm run lint
+```
+Runs ESLint to check code quality and style. Fix issues before committing.
+
+## Code Style and Standards
+
+### ESLint Configuration
+
+The project uses ESLint with the following key rules:
+
+- **React Hooks Rules**: Enforces Rules of Hooks and exhaustive deps
+- **React Refresh**: Ensures components support HMR
+- **No Unused Variables**: Error, except for uppercase variables (components)
+
+### Code Formatting
+
+Follow these conventions:
+
+**JavaScript/JSX:**
+- Use ES6+ features (arrow functions, destructuring, etc.)
+- Use functional components with hooks (no class components)
+- Use named exports for components
+- Keep components focused and single-purpose
+
+**Example component:**
+```jsx
+import { useState } from 'react'
+import styles from './MyComponent.module.css'
+
+export function MyComponent({ propName }) {
+  const [state, setState] = useState(initialValue)
+  
+  return (
+    <div className={styles.container}>
+      {/* Component JSX */}
+    </div>
+  )
+}
+```
+
+**Imports:**
+- Use `@/` path alias for src imports
+- Group imports: React → third-party → local components → hooks → styles
+- Use named imports from the components barrel file
+
+**Styling:**
+- Use CSS Modules for component-specific styles
+- Name CSS files with `.module.css` extension
+- Use semantic class names
+
+## Adding New Components
+
+### Step 1: Create Component Directory
+
+Create a new directory under `src/components/` with PascalCase naming:
+
+```bash
+mkdir src/components/MyNewComponent
+```
+
+### Step 2: Create Component File
+
+Create the JSX file inside the directory:
+
+**src/components/MyNewComponent/MyNewComponent.jsx**
+```jsx
+import styles from './MyNewComponent.module.css'
+
+export function MyNewComponent({ prop1, prop2 }) {
+  return (
+    <div className={styles.container}>
+      {/* Your component markup */}
+    </div>
+  )
+}
+```
+
+### Step 3: Create Styles (Optional)
+
+If the component needs specific styles, create a CSS Module:
+
+**src/components/MyNewComponent/MyNewComponent.module.css**
+```css
+.container {
+  /* Component styles */
+}
+```
+
+### Step 4: Export Component
+
+Add your component to the barrel file for easy imports:
+
+**src/components/index.js**
+```javascript
+export * from './MyNewComponent/MyNewComponent.jsx'
+```
+
+### Step 5: Use the Component
+
+Import and use your new component:
+
+```jsx
+import { MyNewComponent } from '@/components'
+
+function ParentComponent() {
+  return <MyNewComponent prop1="value" prop2={data} />
+}
+```
+
+## Adding New Pages
+
+### Step 1: Create Page Component
+
+Create a new file in `src/pages/`:
+
+**src/pages/MyPage.jsx**
+```jsx
+import { Header, Footer } from '@/components'
+import styles from './MyPage.module.css'
+
+export function MyPage() {
+  return (
+    <>
+      <Header />
+      <main className={styles.main}>
+        {/* Page content */}
+      </main>
+      <Footer />
+    </>
+  )
+}
+```
+
+### Step 2: Add Route
+
+Update `src/App.jsx` to include the new route:
+
+```jsx
+import { Routes, Route } from 'react-router-dom'
+import { MyPage } from './pages/MyPage'
+
+function App() {
+  return (
+    <Routes>
+      {/* Existing routes */}
+      <Route path="/my-page" element={<MyPage />} />
+    </Routes>
+  )
+}
+```
+
+### Step 3: Add Navigation (Optional)
+
+If the page needs to be accessible from navigation, update the Header or relevant component with a link:
+
+```jsx
+import { Link } from '@/components'
+
+<Link href="/my-page">My Page</Link>
+```
+
+## Creating Custom Hooks
+
+### Hook Structure
+
+Custom hooks should:
+- Start with `use` prefix
+- Be placed in `src/hooks/`
+- Return values and functions needed by components
+- Encapsulate reusable logic
+
+**Example:**
+```javascript
+// src/hooks/useMyHook.js
+import { useState, useEffect } from 'react'
+
+export function useMyHook(initialValue) {
+  const [state, setState] = useState(initialValue)
+  
+  useEffect(() => {
+    // Side effects
+  }, [dependencies])
+  
+  return { state, setState }
+}
+```
+
+### Using Hooks
+
+Import and use in your components:
+
+```jsx
+import { useMyHook } from '@/hooks/useMyHook'
+
+function MyComponent() {
+  const { state, setState } = useMyHook(initialValue)
+  // Use the hook values
+}
+```
+
+## Testing Approach
+
+Currently, the project does not have automated tests configured. When adding tests:
+
+### Recommended Testing Strategy
+
+1. **Unit Tests**: Test individual components and hooks
+2. **Integration Tests**: Test component interactions
+3. **E2E Tests**: Test complete user workflows
+
+### Suggested Tools
+
+- **Vitest**: Fast unit testing with Vite integration
+- **React Testing Library**: Component testing
+- **Playwright** or **Cypress**: E2E testing
+
+### Manual Testing Checklist
+
+Before submitting changes, manually verify:
+- [ ] Component renders correctly
+- [ ] All interactive features work (buttons, forms, links)
+- [ ] Responsive design works on different screen sizes
+- [ ] No console errors or warnings
+- [ ] Navigation works correctly
+- [ ] Browser back/forward buttons work as expected
+- [ ] ESLint passes (`npm run lint`)
+
+## Submitting Changes
+
+### Before You Commit
+
+1. **Run the linter**
+   ```bash
+   npm run lint
+   ```
+   Fix any errors or warnings.
+
+2. **Test your changes**
+   - Run the dev server and verify functionality
+   - Test edge cases and different scenarios
+   - Check responsive design
+
+3. **Review your code**
+   - Remove console.logs and debug code
+   - Check for commented-out code
+   - Ensure proper formatting
+
+### Commit Message Guidelines
+
+Write clear, descriptive commit messages:
+
+**Format:**
+```
+type: Short description (50 chars or less)
+
+Optional detailed explanation of what changed and why.
+```
+
+**Types:**
+- `feat`: New feature
+- `fix`: Bug fix
+- `refactor`: Code refactoring
+- `style`: Formatting, missing semicolons, etc.
+- `docs`: Documentation changes
+- `chore`: Maintenance tasks
+
+**Examples:**
+```
+feat: Add job filtering by experience level
+
+fix: Correct pagination offset calculation
+
+refactor: Extract search logic into useSearchForm hook
+```
+
+### Pull Request Process
+
+1. **Create a feature branch**
+   ```bash
+   git checkout -b feature/my-new-feature
+   ```
+
+2. **Make your changes and commit**
+   ```bash
+   git add .
+   git commit -m "feat: Add my new feature"
+   ```
+
+3. **Push to remote**
+   ```bash
+   git push origin feature/my-new-feature
+   ```
+
+4. **Open a Pull Request**
+   - Provide a clear title and description
+   - Reference any related issues
+   - Add screenshots for UI changes
+   - Request review from maintainers
+
+5. **Address feedback**
+   - Make requested changes
+   - Push updates to the same branch
+   - Respond to comments
+
+## Common Issues and Solutions
+
+### Port Already in Use
+
+If port 5173 is already in use:
+```bash
+# Kill the process using the port
+lsof -ti:5173 | xargs kill -9
+
+# Or specify a different port
+vite --port 3000
+```
+
+### Module Not Found
+
+If you encounter module errors:
+```bash
+# Clear cache and reinstall
+rm -rf node_modules package-lock.json
+npm install
+```
+
+### ESLint Errors
+
+For persistent linting issues:
+```bash
+# Check specific files
+npm run lint -- --fix
+
+# Manually fix issues that can't be auto-fixed
+```
+
+### Import Path Issues
+
+Ensure you're using the correct path alias:
+- Use `@/components` instead of relative paths
+- Check `vite.config.js` and `jsconfig.json` for alias configuration
+
+## Getting Help
+
+If you encounter issues:
+
+1. **Check existing documentation** in this docs site
+2. **Review project structure** to understand the codebase
+3. **Look at existing components** for examples
+4. **Check the console** for error messages
+5. **Ask for help** from maintainers or other contributors
+
+## Code Review Guidelines
+
+When reviewing code:
+
+- [ ] Code follows project conventions
+- [ ] Component structure is logical
+- [ ] No unnecessary dependencies added
+- [ ] Styles use CSS Modules appropriately
+- [ ] Imports use path aliases
+- [ ] No console.logs or debug code
+- [ ] Code is readable and well-organized
+- [ ] Changes are focused and purposeful
+
+## Next Steps
+
+Now that you understand the contribution process:
+
+1. Explore the [Project Structure](/development/project-structure) to understand the codebase
+2. Pick an issue or feature to work on
+3. Set up your development environment
+4. Start coding and have fun!
+
+Thank you for contributing to DevJobs!

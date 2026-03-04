@@ -1,0 +1,411 @@
+---
+title: Routing
+description: Learn about React Router setup, route definitions, lazy loading, and navigation patterns in DevJobs
+---
+
+## Overview
+
+DevJobs uses **React Router v6** for client-side routing with:
+- Lazy-loaded route components for optimal performance
+- Suspense boundaries for loading states
+- Error boundaries for graceful error handling
+- Custom navigation hook for programmatic routing
+
+## React Router Setup
+
+The routing infrastructure is initialized in two main files:
+
+### Entry Point (main.jsx)
+
+The application is wrapped with `BrowserRouter` at the entry point:
+
+```jsx main.jsx
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter>
+    <StrictMode>
+      <App />
+    </StrictMode>
+  </BrowserRouter>
+)
+```
+
+<Note>
+  `BrowserRouter` uses the HTML5 History API to keep the UI in sync with the URL.
+</Note>
+
+### Route Configuration (App.jsx)
+
+All routes are defined in the main App component:
+
+```jsx App.jsx
+import { lazy, Suspense } from 'react'
+import { Routes, Route } from 'react-router-dom'
+import { Footer, Header, PageSkeleton, ErrorBoundary } from '@/components'
+
+// Lazy load all page components
+const HomePage = lazy(() => import('./pages/Home.jsx'))
+const SearchPage = lazy(() => import('./pages/Search.jsx'))
+const JobDetailPage = lazy(() => import('./pages/Detail.jsx'))
+const NotFoundPage = lazy(() => import('./pages/404.jsx'))
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <Header />
+      
+      <Suspense fallback={<PageSkeleton />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/jobs/:jobId" element={<JobDetailPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+      
+      <Footer />
+    </ErrorBoundary>
+  )
+}
+```
+
+## Route Definitions
+
+The application has five main routes:
+
+<CardGroup cols={2}>
+  <Card title="Home Page" icon="home">
+    **Path**: `/` or `/home`
+    
+    Landing page with hero section and quick search
+  </Card>
+  
+  <Card title="Search Page" icon="magnifying-glass">
+    **Path**: `/search`
+    
+    Job listings with filters and pagination
+  </Card>
+  
+  <Card title="Job Detail" icon="file-lines">
+    **Path**: `/jobs/:jobId`
+    
+    Individual job details with dynamic route parameter
+  </Card>
+  
+  <Card title="404 Page" icon="triangle-exclamation">
+    **Path**: `*` (catch-all)
+    
+    Not found page for invalid routes
+  </Card>
+</CardGroup>
+
+### Route Parameters
+
+The job detail route uses a dynamic parameter:
+
+```jsx
+<Route path="/jobs/:jobId" element={<JobDetailPage />} />
+```
+
+Access the parameter using the `useParams` hook:
+
+```jsx Detail.jsx
+import { useParams } from 'react-router-dom'
+
+function JobDetailPage() {
+  const { jobId } = useParams()
+  // Use jobId to fetch job details
+}
+```
+
+## Lazy Loading Implementation
+
+All page components are lazy-loaded to optimize initial bundle size.
+
+### How It Works
+
+<Steps>
+  <Step title="Import with lazy()">
+    Use React's `lazy()` function to dynamically import components
+    
+    ```jsx
+    const SearchPage = lazy(() => import('./pages/Search.jsx'))
+    ```
+  </Step>
+  
+  <Step title="Wrap with Suspense">
+    Provide a loading fallback while the component loads
+    
+    ```jsx
+    <Suspense fallback={<PageSkeleton />}>
+      <Routes>...</Routes>
+    </Suspense>
+    ```
+  </Step>
+  
+  <Step title="Automatic Code Splitting">
+    Build tools automatically split lazy components into separate chunks
+  </Step>
+</Steps>
+
+### Benefits
+
+<AccordionGroup>
+  <Accordion title="Faster Initial Load">
+    Users only download code for the page they're visiting, not the entire application.
+  </Accordion>
+  
+  <Accordion title="Better Performance">
+    Smaller initial bundle means faster time-to-interactive, especially on slower connections.
+  </Accordion>
+  
+  <Accordion title="Progressive Loading">
+    Additional features load as users navigate, distributing the load over time.
+  </Accordion>
+</AccordionGroup>
+
+### Loading States
+
+The `PageSkeleton` component provides a consistent loading experience:
+
+```jsx
+<Suspense fallback={<PageSkeleton />}>
+  <Routes>
+    {/* Routes render here after loading */}
+  </Routes>
+</Suspense>
+```
+
+<Tip>
+  Skeleton screens create the perception of faster loading compared to spinners or blank screens.
+</Tip>
+
+## Navigation Patterns
+
+DevJobs uses three navigation approaches:
+
+### 1. Declarative Links
+
+For standard navigation, use the custom `Link` component:
+
+```jsx Header.jsx
+import { Link } from '@/components'
+
+<Link href="/" style={{ textDecoration: 'none' }}>
+  <h1>DevJobs</h1>
+</Link>
+```
+
+### Custom Link Wrapper
+
+The `Link` component wraps React Router's `Link` for consistency:
+
+```jsx Link.jsx
+import { Link as NavLink } from 'react-router-dom'
+
+export const Link = ({ href, children, ...props }) => {
+  return (
+    <NavLink to={href} {...props}>
+      {children}
+    </NavLink>
+  )
+}
+```
+
+<Note>
+  The wrapper uses `href` prop instead of `to` for a more familiar API.
+</Note>
+
+### 2. Active Links
+
+Use `NavLink` for navigation with active state:
+
+```jsx Header.jsx
+import { NavLink } from 'react-router-dom'
+
+<NavLink
+  className={({ isActive }) => isActive ? 'nav-link-active' : ''}
+  to="/search"
+>
+  Empleos
+</NavLink>
+```
+
+The `isActive` prop allows conditional styling based on current route.
+
+### 3. Programmatic Navigation
+
+For navigation triggered by user actions, use the custom `useRouter` hook:
+
+```jsx Home.jsx
+import useRouter from '@/hooks/useRouter'
+
+export function HomePage() {
+  const { navigateTo } = useRouter()
+  
+  const handleSearch = (event) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    const searchText = formData.get('search')
+    const url = searchText 
+      ? `/search?text=${encodeURIComponent(searchText)}` 
+      : '/search'
+    navigateTo(url)
+  }
+  
+  return (
+    <form onSubmit={handleSearch}>
+      {/* Form fields */}
+    </form>
+  )
+}
+```
+
+## useRouter Hook
+
+The custom `useRouter` hook provides a simplified navigation API:
+
+```js useRouter.js
+import { useNavigate, useLocation } from 'react-router-dom'
+
+export function useRouter() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  
+  function navigateTo(path) {
+    navigate(path)
+  }
+  
+  return {
+    currentPath: location.pathname,
+    navigateTo
+  }
+}
+```
+
+### Usage
+
+```jsx
+const { currentPath, navigateTo } = useRouter()
+
+// Get current path
+console.log(currentPath) // e.g., '/search'
+
+// Navigate programmatically
+navigateTo('/jobs/123')
+```
+
+<Info>
+  `useRouter` wraps React Router hooks to provide a consistent API across the application.
+</Info>
+
+## Error Handling
+
+Routes are wrapped in an `ErrorBoundary` component:
+
+```jsx App.jsx
+<ErrorBoundary>
+  <Header />
+  <Suspense fallback={<PageSkeleton />}>
+    <Routes>...</Routes>
+  </Suspense>
+  <Footer />
+</ErrorBoundary>
+```
+
+This catches rendering errors and displays a friendly error page instead of crashing the app.
+
+## Search Parameters
+
+Many routes use URL search parameters for state:
+
+```jsx
+// Navigate with search params
+navigateTo('/search?technology=react&page=2')
+
+// Read search params
+const [searchParams] = useSearchParams()
+const technology = searchParams.get('technology') // 'react'
+const page = searchParams.get('page') // '2'
+```
+
+<Tip>
+  Search parameters make URLs shareable and enable browser back/forward navigation.
+</Tip>
+
+See [State Management](./state-management) for details on URL synchronization patterns.
+
+## Route Structure Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Consistent Paths" icon="route">
+    Use clear, consistent URL patterns
+    
+    ```
+    /search          - Listings
+    /jobs/:id        - Detail pages
+    ```
+  </Card>
+  
+  <Card title="Lazy Load Pages" icon="bolt">
+    Split code at route boundaries for optimal performance
+  </Card>
+  
+  <Card title="Handle 404s" icon="circle-exclamation">
+    Always include a catch-all route for invalid URLs
+    
+    ```jsx
+    <Route path="*" element={<NotFoundPage />} />
+    ```
+  </Card>
+  
+  <Card title="Error Boundaries" icon="shield">
+    Wrap routes in error boundaries to prevent crashes
+  </Card>
+</CardGroup>
+
+## Example: Complete Navigation Flow
+
+Here's a complete example showing navigation from search to detail:
+
+```jsx
+// 1. User searches on home page
+const { navigateTo } = useRouter()
+navigateTo('/search?text=react')
+
+// 2. SearchPage loads with filters from URL
+function SearchPage() {
+  const { jobs, loading } = useFilters() // Reads URL params
+  return (
+    <JobListings jobs={jobs} />
+  )
+}
+
+// 3. User clicks a job card
+<Link href={`/jobs/${job.id}`}>
+  <JobCard job={job} />
+</Link>
+
+// 4. DetailPage loads with job ID from route
+function JobDetailPage() {
+  const { jobId } = useParams()
+  // Fetch and display job details
+}
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture Overview" href="./overview" icon="sitemap">
+    Understand the overall application architecture
+  </Card>
+  
+  <Card title="State Management" href="./state-management" icon="database">
+    Learn about custom hooks and URL synchronization
+  </Card>
+</CardGroup>

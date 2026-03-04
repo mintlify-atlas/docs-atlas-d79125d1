@@ -1,0 +1,264 @@
+---
+title: Architecture Overview
+description: Understand the overall architecture, component structure, and data flow patterns in DevJobs
+---
+
+## Overview
+
+DevJobs is built with a modern React architecture that emphasizes:
+- **Component-based design** - Modular, reusable UI components
+- **Custom hooks** - Encapsulated state and logic management
+- **URL-driven state** - Search params synchronized with application state
+- **Lazy loading** - Code-split routes for optimal performance
+
+## Directory Structure
+
+The application follows a clear, organized structure:
+
+```
+src/
+├── App.jsx                 # Main application with routing
+├── main.jsx                # Entry point with BrowserRouter
+├── components/             # Reusable UI components
+│   ├── ErrorBoundary/      # Error handling components
+│   ├── Footer/             # Footer component
+│   ├── Header/             # Header with navigation
+│   ├── JobCard/            # Individual job display
+│   ├── JobDetailSkeleton/  # Loading skeleton for job details
+│   ├── JobListings/        # Job list container
+│   ├── Link/               # Custom Link wrapper
+│   ├── Loading/            # Loading indicators
+│   ├── PageSkeleton/       # Full page loading state
+│   ├── Pagination/         # Pagination controls
+│   ├── SearchFormSection/  # Search form with filters
+│   └── index.js            # Component exports
+├── hooks/                  # Custom React hooks
+│   ├── useFilters.js       # Filter and pagination state
+│   ├── useRouter.js        # Navigation utilities
+│   └── useSearchForm.js    # Form state management
+├── pages/                  # Page-level components
+│   ├── Home.jsx            # Landing page
+│   ├── Search.jsx          # Job search page
+│   ├── Detail.jsx          # Job detail page
+│   └── 404.jsx             # Not found page
+└── assets/                 # Static assets
+```
+
+## Component Hierarchy
+
+The application structure follows this hierarchy:
+
+```
+App (Root)
+├── ErrorBoundary
+│   ├── Header
+│   ├── Routes (Suspense wrapper)
+│   │   ├── HomePage
+│   │   ├── SearchPage
+│   │   │   ├── SearchFormSection
+│   │   │   ├── JobListings
+│   │   │   │   └── JobCard (multiple)
+│   │   │   └── Pagination
+│   │   ├── JobDetailPage
+│   │   └── NotFoundPage
+│   └── Footer
+```
+
+### Key Components
+
+<CardGroup cols={2}>
+  <Card title="Layout Components" icon="layer-group">
+    - **Header**: Navigation and branding
+    - **Footer**: Site footer information
+    - **ErrorBoundary**: Error handling wrapper
+  </Card>
+  
+  <Card title="Page Components" icon="file">
+    - **HomePage**: Landing page with search
+    - **SearchPage**: Job listings with filters
+    - **DetailPage**: Individual job details
+    - **NotFoundPage**: 404 error page
+  </Card>
+  
+  <Card title="Feature Components" icon="puzzle-piece">
+    - **SearchFormSection**: Filter controls
+    - **JobListings**: Job list container
+    - **JobCard**: Individual job display
+    - **Pagination**: Page navigation
+  </Card>
+  
+  <Card title="UI Components" icon="shapes">
+    - **Link**: Router-aware link wrapper
+    - **Loading**: Loading indicators
+    - **PageSkeleton**: Page-level skeleton
+    - **JobDetailSkeleton**: Detail skeleton
+  </Card>
+</CardGroup>
+
+## Data Flow Patterns
+
+DevJobs uses a unidirectional data flow pattern:
+
+### 1. URL as Single Source of Truth
+
+<Steps>
+  <Step title="URL Parameters">
+    Search filters and pagination state are stored in URL search parameters
+  </Step>
+  
+  <Step title="Hook Initialization">
+    Custom hooks read initial state from URL parameters on mount
+  </Step>
+  
+  <Step title="State Updates">
+    User interactions update local state and synchronize back to URL
+  </Step>
+  
+  <Step title="API Requests">
+    URL parameters trigger API requests via useEffect hooks
+  </Step>
+</Steps>
+
+### 2. State Management Flow
+
+```mermaid
+graph LR
+    A[URL Params] --> B[useFilters Hook]
+    B --> C[Local State]
+    C --> D[API Request]
+    D --> E[Update State]
+    E --> F[Sync to URL]
+    F --> A
+```
+
+### Example Flow
+
+Here's how data flows when a user filters jobs:
+
+1. **User Action**: User selects a technology filter
+2. **Event Handler**: `handleSearch` is called with new filter values
+3. **State Update**: `setFilters` updates local state
+4. **URL Sync**: `useEffect` syncs filters to URL via `setSearchParams`
+5. **API Trigger**: Another `useEffect` detects filter change and fetches jobs
+6. **UI Update**: Component re-renders with new job results
+
+## Key Architectural Decisions
+
+<AccordionGroup>
+  <Accordion title="Why URL-driven state?">
+    Storing state in URL parameters provides:
+    - **Shareable links**: Users can share filtered search results
+    - **Browser history**: Back/forward buttons work naturally
+    - **Bookmarkable**: Users can bookmark specific searches
+    - **Deep linking**: Direct access to any application state
+  </Accordion>
+  
+  <Accordion title="Why custom hooks over Context?">
+    Custom hooks offer:
+    - **Local scope**: State is localized to components that need it
+    - **Better performance**: No unnecessary re-renders from global context
+    - **URL synchronization**: Natural fit for URL-based state
+    - **Simpler testing**: Easier to test isolated hook logic
+  </Accordion>
+  
+  <Accordion title="Why lazy loading for routes?">
+    Route-based code splitting provides:
+    - **Faster initial load**: Only load code for the current page
+    - **Better performance**: Smaller initial bundle size
+    - **Progressive loading**: Load features as users navigate
+    - **Built-in loading states**: Suspense handles loading UI automatically
+  </Accordion>
+</AccordionGroup>
+
+## Component Communication
+
+Components communicate through three primary patterns:
+
+### Props Down
+
+Parent components pass data and callbacks to children:
+
+```jsx
+// SearchPage passes handlers to SearchFormSection
+<SearchFormSection 
+  initialTextInput={textToFilter}
+  onSearch={handleSearch} 
+  onTextFilter={handleTextFilter} 
+/>
+```
+
+### Custom Hooks
+
+Shared logic is extracted into reusable hooks:
+
+```jsx
+// Multiple components can use the same hook
+const { navigateTo } = useRouter()
+const { jobs, loading, handleSearch } = useFilters()
+```
+
+### URL Parameters
+
+State is shared via URL search parameters:
+
+```jsx
+// One component writes to URL
+setSearchParams({ technology: 'react', page: '2' })
+
+// Another component reads from URL
+const tech = searchParams.get('technology')
+```
+
+## Performance Optimizations
+
+<CardGroup cols={2}>
+  <Card title="Code Splitting" icon="scissors">
+    Routes are lazy-loaded to reduce initial bundle size
+    
+    ```jsx
+    const SearchPage = lazy(() => 
+      import('./pages/Search.jsx')
+    )
+    ```
+  </Card>
+  
+  <Card title="Debounced Input" icon="clock">
+    Text search uses 500ms debounce to reduce API calls
+    
+    ```jsx
+    setTimeout(() => {
+      onTextFilter(text)
+    }, 500)
+    ```
+  </Card>
+  
+  <Card title="Skeleton Loading" icon="skeleton">
+    Loading states use skeleton screens for better UX
+    
+    ```jsx
+    <Suspense fallback={<PageSkeleton />}>
+      <Routes>...</Routes>
+    </Suspense>
+    ```
+  </Card>
+  
+  <Card title="Centralized Exports" icon="file-export">
+    Components are exported from index.js for cleaner imports
+    
+    ```jsx
+    import { Header, Footer } from '@/components'
+    ```
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Routing" href="./routing" icon="route">
+    Learn about React Router setup and navigation patterns
+  </Card>
+  
+  <Card title="State Management" href="./state-management" icon="database">
+    Explore custom hooks and URL synchronization
+  </Card>
+</CardGroup>

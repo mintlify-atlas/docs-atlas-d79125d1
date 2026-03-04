@@ -1,0 +1,422 @@
+---
+title: "Installation"
+description: "Complete installation guide for DevJobs"
+---
+
+## Prerequisites
+
+Before installing DevJobs, ensure you have the following installed on your system:
+
+<CardGroup cols={2}>
+  <Card title="Node.js" icon="node-js">
+    Version 16.x or higher required
+  </Card>
+  <Card title="Package Manager" icon="box">
+    npm, yarn, or pnpm
+  </Card>
+  <Card title="Git" icon="git-alt">
+    For cloning the repository
+  </Card>
+  <Card title="Code Editor" icon="code">
+    VS Code, WebStorm, or your preferred editor
+  </Card>
+</CardGroup>
+
+### Verify Prerequisites
+
+Check your Node.js and npm versions:
+
+```bash
+node --version
+# Should output v16.x.x or higher
+
+npm --version
+# Should output 7.x.x or higher
+```
+
+## Installation Methods
+
+<Tabs>
+  <Tab title="npm">
+    ### Using npm
+    
+    <Steps>
+      <Step title="Clone the Repository">
+        Clone the DevJobs repository from GitHub:
+        
+        ```bash
+        git clone https://github.com/tavowb/DevJobs-bootcamp.git
+        cd DevJobs-bootcamp
+        ```
+      </Step>
+      
+      <Step title="Install Dependencies">
+        Install all required packages:
+        
+        ```bash
+        npm install
+        ```
+        
+        This will install:
+        - React 19.2.0
+        - React Router DOM 7.9.6
+        - Snarkdown 2.0.0
+        - Vite 7.2.2
+        - And all dev dependencies
+      </Step>
+      
+      <Step title="Start Development Server">
+        Run the development server:
+        
+        ```bash
+        npm run dev
+        ```
+        
+        The application will be available at `http://localhost:5173`
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="yarn">
+    ### Using Yarn
+    
+    <Steps>
+      <Step title="Clone the Repository">
+        Clone the DevJobs repository from GitHub:
+        
+        ```bash
+        git clone https://github.com/tavowb/DevJobs-bootcamp.git
+        cd DevJobs-bootcamp
+        ```
+      </Step>
+      
+      <Step title="Install Dependencies">
+        Install all required packages:
+        
+        ```bash
+        yarn install
+        ```
+      </Step>
+      
+      <Step title="Start Development Server">
+        Run the development server:
+        
+        ```bash
+        yarn dev
+        ```
+        
+        The application will be available at `http://localhost:5173`
+      </Step>
+    </Steps>
+  </Tab>
+  
+  <Tab title="pnpm">
+    ### Using pnpm
+    
+    <Steps>
+      <Step title="Clone the Repository">
+        Clone the DevJobs repository from GitHub:
+        
+        ```bash
+        git clone https://github.com/tavowb/DevJobs-bootcamp.git
+        cd DevJobs-bootcamp
+        ```
+      </Step>
+      
+      <Step title="Install Dependencies">
+        Install all required packages:
+        
+        ```bash
+        pnpm install
+        ```
+      </Step>
+      
+      <Step title="Start Development Server">
+        Run the development server:
+        
+        ```bash
+        pnpm dev
+        ```
+        
+        The application will be available at `http://localhost:5173`
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Project Structure
+
+After installation, your project structure will look like this:
+
+```
+DevJobs-bootcamp/
+├── public/              # Static assets
+│   └── background.webp  # Hero background image
+├── src/
+│   ├── components/      # Reusable UI components
+│   ├── hooks/          # Custom React hooks
+│   ├── pages/          # Page components
+│   ├── assets/         # Asset files
+│   ├── App.jsx         # Main App component
+│   ├── App.css         # App styles
+│   ├── index.css       # Global styles
+│   ├── main.jsx        # Application entry point
+│   └── data.json       # Mock data (if applicable)
+├── index.html          # HTML template
+├── package.json        # Dependencies and scripts
+├── vite.config.js      # Vite configuration
+├── eslint.config.js    # ESLint configuration
+└── jsconfig.json       # JavaScript configuration
+```
+
+## Available Scripts
+
+DevJobs comes with several npm scripts defined in `package.json`:
+
+<CodeGroup>
+```bash Development
+npm run dev
+# Starts the Vite development server with hot module replacement
+# Accessible at http://localhost:5173
+```
+
+```bash Build
+npm run build
+# Creates an optimized production build in the /dist directory
+# Includes minification and code splitting
+```
+
+```bash Preview
+npm run preview
+# Previews the production build locally
+# Useful for testing before deployment
+```
+
+```bash Lint
+npm run lint
+# Runs ESLint to check code quality
+# Checks for React best practices and common errors
+```
+</CodeGroup>
+
+## Configuration Files
+
+### Vite Configuration
+
+The `vite.config.js` includes:
+
+```javascript
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react-swc'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+})
+```
+
+This enables:
+- React Fast Refresh with SWC
+- Path alias (`@` → `src/`) for cleaner imports
+
+### ESLint Configuration
+
+The project uses a flat ESLint configuration with:
+- React recommended rules
+- React Hooks rules
+- React Refresh rules
+
+### JavaScript Configuration
+
+The `jsconfig.json` provides IDE support for the `@` path alias:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+```
+
+## Verifying Installation
+
+After installation, verify everything works correctly:
+
+<Steps>
+  <Step title="Check Development Server">
+    Visit `http://localhost:5173` in your browser. You should see the DevJobs homepage with a search form.
+  </Step>
+  
+  <Step title="Test Navigation">
+    Click on the search button to navigate to the search results page. Filtering and pagination should work.
+  </Step>
+  
+  <Step title="Check Hot Reload">
+    Make a small change to any component file (e.g., change text in `src/pages/Home.jsx`). The browser should automatically reload with your changes.
+  </Step>
+  
+  <Step title="Run Linter">
+    Execute `npm run lint` to ensure there are no code quality issues.
+  </Step>
+</Steps>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port 5173 is already in use">
+    If port 5173 is occupied, Vite will automatically try the next available port (5174, 5175, etc.). Check the terminal output for the actual URL.
+    
+    To use a specific port:
+    ```bash
+    npm run dev -- --port 3000
+    ```
+  </Accordion>
+
+  <Accordion title="Module not found errors">
+    If you see module resolution errors:
+    
+    1. Delete `node_modules` and `package-lock.json`:
+    ```bash
+    rm -rf node_modules package-lock.json
+    ```
+    
+    2. Clear npm cache:
+    ```bash
+    npm cache clean --force
+    ```
+    
+    3. Reinstall dependencies:
+    ```bash
+    npm install
+    ```
+  </Accordion>
+
+  <Accordion title="EACCES permission errors">
+    If you encounter permission errors during npm install:
+    
+    **Don't use sudo!** Instead, configure npm to use a different directory:
+    ```bash
+    mkdir ~/.npm-global
+    npm config set prefix '~/.npm-global'
+    ```
+    
+    Add to your `.bashrc` or `.zshrc`:
+    ```bash
+    export PATH=~/.npm-global/bin:$PATH
+    ```
+  </Accordion>
+
+  <Accordion title="Vite not starting">
+    If Vite fails to start:
+    
+    1. Check Node.js version (must be 16+)
+    2. Clear Vite cache:
+    ```bash
+    rm -rf node_modules/.vite
+    ```
+    3. Restart the dev server
+  </Accordion>
+
+  <Accordion title="React Fast Refresh not working">
+    If hot module replacement isn't working:
+    
+    1. Ensure your component files export components (not just render functions)
+    2. Check that file names match component names
+    3. Restart the dev server
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quick Start Guide" icon="rocket" href="/quickstart">
+    Follow our quick start guide to understand the application flow
+  </Card>
+  <Card title="Architecture Overview" icon="sitemap" href="/architecture/overview">
+    Learn about the application architecture and design patterns
+  </Card>
+  <Card title="Component Library" icon="cubes" href="/components/overview">
+    Explore available components and how to use them
+  </Card>
+  <Card title="Contributing" icon="code-branch" href="/development/contributing">
+    Learn how to contribute to the project
+  </Card>
+</CardGroup>
+
+## IDE Setup Recommendations
+
+### VS Code Extensions
+
+For the best development experience with VS Code, install:
+
+- **ES7+ React/Redux/React-Native snippets**: Code snippets for React
+- **ESLint**: Real-time linting feedback
+- **Prettier**: Code formatting
+- **Auto Rename Tag**: Automatically rename paired HTML/JSX tags
+- **Path Intellisense**: Autocomplete for file paths
+
+### VS Code Settings
+
+Add to your `.vscode/settings.json`:
+
+```json
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "eslint.validate": ["javascript", "javascriptreact"],
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": true
+  }
+}
+```
+
+<Tip>
+The project is configured to use path aliases with `@/` pointing to `src/`. This keeps imports clean and makes refactoring easier.
+
+Example: `import { Header } from '@/components'` instead of `import { Header } from '../../components'`
+</Tip>
+
+## Production Build
+
+To create a production-ready build:
+
+<Steps>
+  <Step title="Build the Application">
+    ```bash
+    npm run build
+    ```
+    
+    This creates an optimized build in the `dist/` directory with:
+    - Minified JavaScript and CSS
+    - Code splitting for better loading performance
+    - Optimized assets
+  </Step>
+  
+  <Step title="Preview Locally">
+    ```bash
+    npm run preview
+    ```
+    
+    Preview the production build at `http://localhost:4173`
+  </Step>
+  
+  <Step title="Deploy">
+    The `dist/` directory can be deployed to any static hosting service:
+    - Vercel
+    - Netlify
+    - GitHub Pages
+    - AWS S3 + CloudFront
+  </Step>
+</Steps>
+
+<Note>
+The production build is optimized for performance with tree-shaking, minification, and code splitting. Always test the production build before deploying.
+</Note>

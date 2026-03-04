@@ -1,0 +1,147 @@
+---
+title: "Introduction to DevJobs"
+description: "A modern React-based job board platform for developers"
+---
+
+## Welcome to DevJobs
+
+DevJobs is a React-based job board platform designed specifically for developers to search and browse job opportunities across different countries. Built as a learning project during a JavaScript Bootcamp, it demonstrates modern frontend development practices with React, React Router, and custom hooks.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get up and running in minutes with our quick start guide
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Detailed installation instructions and prerequisites
+  </Card>
+  <Card title="Components" icon="cubes" href="/components/overview">
+    Explore the reusable component library
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture/overview">
+    Understand the application architecture
+  </Card>
+</CardGroup>
+
+## What is DevJobs?
+
+DevJobs is a full-featured job board application that provides:
+
+- **Job Search**: Browse and search through developer job listings
+- **Advanced Filtering**: Filter jobs by technology, location, and experience level
+- **Pagination**: Navigate through large result sets efficiently
+- **Detailed Job Views**: View comprehensive job details with markdown-rendered descriptions
+- **Responsive Design**: Works seamlessly across desktop and mobile devices
+
+## Technology Stack
+
+DevJobs is built with modern web technologies:
+
+<CardGroup cols={3}>
+  <Card title="React 19" icon="react">
+    Latest React features with concurrent rendering
+  </Card>
+  <Card title="React Router v7" icon="route">
+    Client-side routing with lazy loading
+  </Card>
+  <Card title="Vite" icon="bolt">
+    Fast build tool with HMR
+  </Card>
+  <Card title="React Hooks" icon="hook">
+    Custom hooks for state management
+  </Card>
+  <Card title="CSS Modules" icon="palette">
+    Scoped styling with CSS Modules
+  </Card>
+  <Card title="Snarkdown" icon="markdown">
+    Markdown rendering for job descriptions
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<AccordionGroup>
+  <Accordion title="Component-Based Architecture">
+    DevJobs uses a modular component structure with reusable UI components like `JobCard`, `Pagination`, `SearchFormSection`, and more. Each component has a single responsibility and can be easily composed.
+  </Accordion>
+
+  <Accordion title="Custom React Hooks">
+    Three powerful custom hooks manage application state:
+    - **`useFilters`**: Manages filter state, pagination, and API integration
+    - **`useRouter`**: Provides navigation utilities
+    - **`useSearchForm`**: Handles form state with debouncing
+  </Accordion>
+
+  <Accordion title="URL-Driven State">
+    Search filters and pagination state are synchronized with URL parameters, enabling shareable links and browser history navigation. Users can bookmark search results or share filter combinations.
+  </Accordion>
+
+  <Accordion title="Performance Optimizations">
+    - Lazy loading of route components
+    - Debounced search input (500ms)
+    - Skeleton loading states
+    - Efficient re-renders with proper state management
+  </Accordion>
+
+  <Accordion title="Error Handling">
+    Comprehensive error handling with:
+    - Error boundaries for graceful degradation
+    - 404 page for missing routes
+    - Empty state handling for no results
+    - API error recovery
+  </Accordion>
+</AccordionGroup>
+
+## Use Cases
+
+DevJobs serves as:
+
+1. **Learning Resource**: Demonstrates React best practices, custom hooks, and modern frontend patterns
+2. **Job Board Template**: Can be adapted for any industry-specific job board
+3. **React Architecture Reference**: Shows how to structure a production-ready React application
+4. **State Management Example**: Illustrates URL-driven state without external state libraries
+
+## Project Origin
+
+DevJobs was created as part of the [JavaScript Bootcamp](https://github.com/tavowb/DevJobs-bootcamp), focusing on:
+
+- Building applications with component-based architecture
+- Managing state and side effects using React Hooks
+- Implementing client-side routing with React Router
+- Structuring a frontend project with modern tooling (Vite)
+
+## Getting Started
+
+Ready to dive in? Choose your path:
+
+<Steps>
+  <Step title="Quick Start">
+    Follow the [Quick Start guide](/quickstart) to clone the repository, install dependencies, and run the development server in minutes.
+  </Step>
+  
+  <Step title="Explore Components">
+    Learn about the [component library](/components/overview) and how to use each component in your application.
+  </Step>
+  
+  <Step title="Understand Architecture">
+    Read about the [application architecture](/architecture/overview), routing patterns, and state management approach.
+  </Step>
+  
+  <Step title="Contribute">
+    Check out the [contributing guide](/development/contributing) to learn how to add features or fix bugs.
+  </Step>
+</Steps>
+
+## Documentation Structure
+
+This documentation is organized into several sections:
+
+- **Get Started**: Installation and quick start guides
+- **Architecture**: Application structure, routing, and state management
+- **Components**: UI component documentation with usage examples
+- **Custom Hooks**: React hooks for filters, routing, and forms
+- **Pages**: Page-level component documentation
+- **Development**: Project structure and contribution guidelines
+
+<Note>
+All code examples in this documentation are extracted from the actual DevJobs source code. You can find the complete implementation at [github.com/tavowb/DevJobs-bootcamp](https://github.com/tavowb/DevJobs-bootcamp).
+</Note>

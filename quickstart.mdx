@@ -1,80 +1,277 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get DevJobs up and running in minutes"
 ---
 
-## Get started in three steps
+## Get Started in Three Steps
 
-Get your documentation site running locally and make your first customization.
+Follow this guide to clone, install, and run DevJobs locally on your machine.
 
-### Step 1: Set up your local environment
+<Steps>
+  <Step title="Clone the Repository">
+    Clone the DevJobs repository from GitHub:
+    
+    ```bash
+    git clone https://github.com/tavowb/DevJobs-bootcamp.git
+    cd DevJobs-bootcamp
+    ```
+    
+    This downloads the complete source code including all components, hooks, pages, and configuration files.
+  </Step>
+
+  <Step title="Install Dependencies">
+    Install all required packages using your preferred package manager:
+    
+    <CodeGroup>
+    ```bash npm
+    npm install
+    ```
+    
+    ```bash yarn
+    yarn install
+    ```
+    
+    ```bash pnpm
+    pnpm install
+    ```
+    </CodeGroup>
+    
+    This installs:
+    - React 19.2.0
+    - React Router DOM 7.9.6  
+    - Vite 7.2.2
+    - Snarkdown 2.0.0
+    - Development dependencies (ESLint, Vite plugins, etc.)
+    
+    <Info>Installation typically takes 1-2 minutes depending on your internet connection.</Info>
+  </Step>
+
+  <Step title="Start the Development Server">
+    Run the development server with hot module replacement:
+    
+    ```bash
+    npm run dev
+    ```
+    
+    The application will be available at **`http://localhost:5173`**
+    
+    <Tip>The page automatically reloads when you make changes to the source code!</Tip>
+  </Step>
+</Steps>
+
+## Verify Installation
+
+Once the development server is running, verify everything works:
 
 <AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
+  <Accordion title="1. Check the Homepage" icon="house">
+    Visit `http://localhost:5173` in your browser. You should see:
+    - Hero section with "Encuentra el trabajo de tus sueños"
+    - Search input field
+    - Three feature cards explaining the benefits
   </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
+
+  <Accordion title="2. Test Search Navigation" icon="magnifying-glass">
+    1. Enter any text in the search input (e.g., "React")
+    2. Click the "Buscar" button
+    3. You should navigate to `/search?text=React` with job results
+  </Accordion>
+
+  <Accordion title="3. Try Filtering" icon="filter">
+    On the search page:
+    1. Select a technology from the dropdown (e.g., "JavaScript")
+    2. Select a location (e.g., "Remoto")
+    3. The URL updates and results filter automatically
+    4. URL should look like: `/search?text=React&technology=javascript&type=remoto`
+  </Accordion>
+
+  <Accordion title="4. View Job Details" icon="file-lines">
+    1. Click on any job card from the search results
+    2. You should navigate to `/jobs/:jobId` 
+    3. See the full job description with markdown formatting
+    4. Click technology tags to filter by that technology
   </Accordion>
 </AccordionGroup>
 
-### Step 2: Deploy your changes
+## What's Next?
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
+Now that DevJobs is running, explore the application and documentation:
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Architecture Overview" icon="sitemap" href="/architecture/overview">
+    Understand the application structure, routing, and data flow patterns.
+  </Card>
+  
+  <Card title="Component Library" icon="cubes" href="/components/overview">
+    Explore reusable UI components like JobCard, Pagination, and SearchForm.
+  </Card>
+  
+  <Card title="Custom Hooks" icon="hook" href="/hooks/overview">
+    Learn about the three custom hooks: useFilters, useRouter, and useSearchForm.
+  </Card>
+  
+  <Card title="Contributing Guide" icon="code-branch" href="/development/contributing">
+    Learn how to add features, create components, and submit changes.
+  </Card>
 </CardGroup>
 
+## Common Tasks
+
+<Tabs>
+  <Tab title="Add a Component">
+    To create a new component:
+    
+    ```bash
+    # Create component directory
+    mkdir src/components/MyComponent
+    
+    # Create component file
+    touch src/components/MyComponent/MyComponent.jsx
+    touch src/components/MyComponent/MyComponent.css
+    ```
+    
+    Add your component code and export it from `src/components/index.js`:
+    
+    ```javascript
+    export * from './MyComponent/MyComponent.jsx'
+    ```
+    
+    See the [Contributing Guide](/development/contributing) for details.
+  </Tab>
+  
+  <Tab title="Add a Page">
+    To create a new page:
+    
+    1. Create page file in `src/pages/MyPage.jsx`
+    2. Add route in `src/App.jsx`:
+    
+    ```jsx
+    const MyPage = lazy(() => import('./pages/MyPage.jsx'))
+    
+    // In Routes:
+    <Route path="/my-page" element={<MyPage />} />
+    ```
+    
+    Learn more in [Routing Documentation](/architecture/routing).
+  </Tab>
+  
+  <Tab title="Modify Styles">
+    DevJobs uses global CSS and CSS Modules:
+    
+    - **Global styles**: `src/index.css`
+    - **Component styles**: `Component.css` or `Component.module.css`
+    - **App styles**: `src/App.css`
+    
+    Edit any CSS file and changes will reflect immediately with HMR.
+  </Tab>
+  
+  <Tab title="Build for Production">
+    Create an optimized production build:
+    
+    ```bash
+    npm run build
+    ```
+    
+    Preview the production build:
+    
+    ```bash
+    npm run preview
+    ```
+    
+    The optimized files will be in the `dist/` directory, ready for deployment.
+  </Tab>
+</Tabs>
+
+## Development Workflow
+
+Here's a typical development workflow:
+
+<Steps>
+  <Step title="Start Dev Server">
+    ```bash
+    npm run dev
+    ```
+  </Step>
+  
+  <Step title="Make Changes">
+    Edit components, hooks, or pages in the `src/` directory. The browser automatically reloads.
+  </Step>
+  
+  <Step title="Check Linting">
+    ```bash
+    npm run lint
+    ```
+    Ensure code follows ESLint rules.
+  </Step>
+  
+  <Step title="Test in Browser">
+    Manually test your changes across different routes and user flows.
+  </Step>
+  
+  <Step title="Build and Preview">
+    ```bash
+    npm run build
+    npm run preview
+    ```
+    Test the production build before committing.
+  </Step>
+</Steps>
+
+## Available Scripts
+
+DevJobs provides several npm scripts for development:
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| **dev** | `npm run dev` | Start development server with HMR |
+| **build** | `npm run build` | Create optimized production build |
+| **preview** | `npm run preview` | Preview production build locally |
+| **lint** | `npm run lint` | Run ESLint to check code quality |
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Port 5173 already in use" icon="triangle-exclamation">
+    Vite will automatically try the next available port (5174, 5175, etc.). Check the terminal output for the actual URL.
+    
+    To specify a custom port:
+    ```bash
+    npm run dev -- --port 3000
+    ```
+  </Accordion>
+
+  <Accordion title="Module not found errors" icon="circle-xmark">
+    If you see module resolution errors:
+    
+    1. Delete node_modules and package-lock.json
+    2. Clear npm cache: `npm cache clean --force`
+    3. Reinstall: `npm install`
+  </Accordion>
+
+  <Accordion title="Changes not reflecting" icon="rotate">
+    If hot module replacement isn't working:
+    
+    1. Check that your component exports are correct
+    2. Restart the dev server
+    3. Clear browser cache and refresh
+  </Accordion>
+
+  <Accordion title="API errors" icon="cloud-xmark">
+    DevJobs uses an external API at `https://jscamp-api.vercel.app/api/jobs`. If you see API errors:
+    
+    - Check your internet connection
+    - Verify the API is accessible
+    - Check browser console for specific error messages
+  </Accordion>
+</AccordionGroup>
+
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+For detailed installation instructions including prerequisites and IDE setup, see the [Installation Guide](/installation).
 </Note>
+
+## Need Help?
+
+- **Full Installation Guide**: [Installation Documentation](/installation)
+- **Project Structure**: [Development Guide](/development/project-structure)  
+- **Architecture Details**: [Architecture Overview](/architecture/overview)
+- **Source Code**: [GitHub Repository](https://github.com/tavowb/DevJobs-bootcamp)

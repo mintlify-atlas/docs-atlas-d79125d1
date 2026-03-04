@@ -1,0 +1,261 @@
+---
+title: 'JobCard'
+description: 'Display individual job listings with apply functionality'
+---
+
+## Overview
+
+The `JobCard` component displays a single job listing with all relevant information and actions. It includes an "Apply" button with state management and a link to view detailed job information.
+
+## Usage
+
+```javascript
+import { JobCard } from '@/components'
+
+function JobsList() {
+  const job = {
+    id: "1",
+    titulo: "Senior React Developer",
+    empresa: "Tech Corp",
+    ubicacion: "Remoto",
+    descripcion: "We are looking for an experienced React developer...",
+    data: {
+      modalidad: "remoto",
+      nivel: "senior",
+      technology: "react"
+    }
+  }
+
+  return <JobCard job={job} />
+}
+```
+
+## Props
+
+<ParamField path="job" type="object" required>
+  The job object containing all job information
+  
+  <Expandable title="Job Object Properties">
+    <ParamField path="job.id" type="string" required>
+      Unique identifier for the job
+    </ParamField>
+    
+    <ParamField path="job.titulo" type="string" required>
+      Job title
+    </ParamField>
+    
+    <ParamField path="job.empresa" type="string" required>
+      Company name
+    </ParamField>
+    
+    <ParamField path="job.ubicacion" type="string" required>
+      Job location
+    </ParamField>
+    
+    <ParamField path="job.descripcion" type="string" required>
+      Job description (brief summary)
+    </ParamField>
+    
+    <ParamField path="job.data" type="object" required>
+      Additional job metadata
+      
+      <Expandable title="Data Object Properties">
+        <ParamField path="job.data.modalidad" type="string">
+          Work modality (e.g., "remoto", "presencial", "hibrido")
+        </ParamField>
+        
+        <ParamField path="job.data.nivel" type="string">
+          Experience level (e.g., "junior", "mid", "senior")
+        </ParamField>
+        
+        <ParamField path="job.data.technology" type="string">
+          Primary technology (e.g., "react", "python", "javascript")
+        </ParamField>
+      </Expandable>
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+## Features
+
+### Apply Button State Management
+
+The component manages its own "applied" state using React's `useState` hook:
+
+```jsx
+const [isApplied, setIsApplied] = useState(false)
+
+const handleApplyClick = () => {
+  setIsApplied(true)
+}
+```
+
+When clicked, the button changes from "Aplicar" to "Aplicado" and applies a different CSS class.
+
+### Data Attributes
+
+The card uses data attributes for filtering and styling purposes:
+
+```jsx
+<article
+  className="job-listing-card"
+  data-modalidad={job.data.modalidad}
+  data-nivel={job.data.nivel}
+  data-technology={job.data.technology}
+>
+```
+
+These attributes can be used for CSS selectors or JavaScript filtering.
+
+### Navigation
+
+Includes two navigation options:
+1. Clickable job title that links to the full job details
+2. "Ver detalles" (View details) link button
+
+Both navigate to `/jobs/{job.id}`.
+
+## Component Structure
+
+<CodeGroup>
+```jsx Full Component
+import { useState } from "react"
+import { Link } from "@/components"
+import styles from "./jobCard.module.css"
+
+export function JobCard({ job }) {
+  const [isApplied, setIsApplied] = useState(false)
+
+  const handleApplyClick = () => {
+    setIsApplied(true)
+  }
+
+  const buttonClasses = isApplied ? 'button-apply-job is-applied' : 'button-apply-job'
+  const buttonText = isApplied ? 'Aplicado' : 'Aplicar'
+
+  return (
+    <article
+      className="job-listing-card"
+      data-modalidad={job.data.modalidad}
+      data-nivel={job.data.nivel}
+      data-technology={job.data.technology}
+    >
+      <div className={styles.info}>
+        <h3>
+          <Link className={styles.title} href={`/jobs/${job.id}`}>
+            {job.titulo}
+          </Link>
+        </h3>
+        <small>{job.empresa} | {job.ubicacion}</small>
+        <p>{job.descripcion}</p>
+      </div>
+
+      <div className={styles.actions}>
+        <Link href={`/jobs/${job.id}`} className={styles.details}>
+          Ver detalles
+        </Link>
+        <button className={buttonClasses} onClick={handleApplyClick}>
+          {buttonText}
+        </button>
+      </div>
+    </article>
+  )
+}
+```
+
+```jsx Basic Usage
+import { JobCard } from '@/components'
+
+<JobCard job={jobData} />
+```
+
+```jsx In a List
+import { JobCard } from '@/components'
+
+function JobsList({ jobs }) {
+  return (
+    <div className="jobs-container">
+      {jobs.map(job => (
+        <JobCard key={job.id} job={job} />
+      ))}
+    </div>
+  )
+}
+```
+</CodeGroup>
+
+## Styling
+
+The component uses CSS modules (`jobCard.module.css`) for scoped styling:
+
+- `styles.info` - Container for job information
+- `styles.title` - Job title link styling
+- `styles.actions` - Container for action buttons
+- `styles.details` - "Ver detalles" link styling
+
+Global classes are used for:
+- `job-listing-card` - Main card container
+- `button-apply-job` - Apply button base styling
+- `is-applied` - Applied state modifier
+
+## State Management
+
+### Local State
+
+The component maintains its own `isApplied` state, which persists only during the component's lifetime. The state is reset if:
+- The component unmounts
+- The page is refreshed
+- The user navigates away and back
+
+### Persistent State
+
+For production applications, you might want to persist the applied state:
+
+```jsx
+import { useState, useEffect } from "react"
+
+function JobCard({ job }) {
+  const [isApplied, setIsApplied] = useState(() => {
+    // Check localStorage for applied jobs
+    const applied = localStorage.getItem(`job-applied-${job.id}`)
+    return applied === 'true'
+  })
+
+  const handleApplyClick = () => {
+    setIsApplied(true)
+    localStorage.setItem(`job-applied-${job.id}`, 'true')
+  }
+  
+  // ...
+}
+```
+
+## Source Code
+
+Location: `src/components/JobCard/JobCard.jsx:5`
+
+## Related Components
+
+<CardGroup cols={2}>
+  <Card title="JobListings" icon="list" href="/components/job-listings">
+    Container component that renders multiple JobCards
+  </Card>
+  <Card title="Loading" icon="spinner" href="/components/loading">
+    Skeleton loading state for JobCards
+  </Card>
+</CardGroup>
+
+## Best Practices
+
+1. **Always provide a key** - When rendering multiple JobCards, use the `job.id` as the React key
+2. **Complete job data** - Ensure all required job properties are present to avoid errors
+3. **Consistent structure** - Maintain the expected job object structure across your application
+4. **Handle missing data** - Consider adding fallbacks for optional fields
+
+## Accessibility
+
+- Uses semantic `<article>` element for each job listing
+- Proper heading hierarchy with `<h3>` for job titles
+- Descriptive link text ("Ver detalles")
+- Button state changes are visually indicated
+- Data attributes support custom filtering interfaces

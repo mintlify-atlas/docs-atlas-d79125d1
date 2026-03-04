@@ -1,0 +1,586 @@
+---
+title: State Management
+description: Explore custom hooks, URL synchronization patterns, and filter state management in DevJobs
+---
+
+## Overview
+
+DevJobs uses a **custom hooks-based state management** approach instead of traditional solutions like Redux or Context API. State is synchronized with URL search parameters, making it:
+
+- **Shareable**: Users can share filtered search results via URLs
+- **Bookmarkable**: Search states can be saved as bookmarks
+- **History-aware**: Browser back/forward buttons work naturally
+- **Deep-linkable**: Direct access to any application state
+
+## State Management Philosophy
+
+<CardGroup cols={2}>
+  <Card title="URL as Single Source of Truth" icon="link">
+    Search parameters in the URL drive application state
+  </Card>
+  
+  <Card title="Custom Hooks for Logic" icon="code">
+    Reusable hooks encapsulate state and side effects
+  </Card>
+  
+  <Card title="Local State Only" icon="layer-group">
+    No global state management - components own their state
+  </Card>
+  
+  <Card title="Declarative Updates" icon="arrows-rotate">
+    State changes automatically sync to URL and trigger effects
+  </Card>
+</CardGroup>
+
+## Custom Hooks
+
+DevJobs includes three primary custom hooks:
+
+### 1. useFilters
+
+Manages filter state, pagination, and API requests for job listings.
+
+**Location**: `src/hooks/useFilters.js:6`
+
+```js useFilters.js
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+
+const RESULTS_PER_PAGE = 4
+
+export const useFilters = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
+  
+  // Initialize filters from URL
+  const [filters, setFilters] = useState(() => ({
+    technology: searchParams.get('technology') || '',
+    location: searchParams.get('type') || '',
+    experienceLevel: searchParams.get('level') || ''
+  }))
+  
+  const [textToFilter, setTextToFilter] = useState(
+    () => searchParams.get('text') || ''
+  )
+  
+  const [currentPage, setCurrentPage] = useState(() => {
+    const page = searchParams.get('page') || '1'
+    const pageNumber = Number(page)
+    return isNaN(pageNumber) || pageNumber < 1 ? 1 : pageNumber
+  })
+  
+  // API state
+  const [jobs, setJobs] = useState([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  
+  // ... (API fetching and URL sync logic)
+  
+  return {
+    jobs,
+    loading,
+    total,
+    totalPages,
+    currentPage,
+    textToFilter,
+    handlePageChange,
+    handleSearch,
+    handleTextFilter
+  }
+}
+```
+
+### 2. useRouter
+
+Provides navigation utilities wrapping React Router hooks.
+
+**Location**: `src/hooks/useRouter.js:3`
+
+```js useRouter.js
+import { useNavigate, useLocation } from 'react-router-dom'
+
+export function useRouter() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  
+  function navigateTo(path) {
+    navigate(path)
+  }
+  
+  return {
+    currentPath: location.pathname,
+    navigateTo
+  }
+}
+```
+
+### 3. useSearchForm
+
+Manages search form state with debounced text input and filter synchronization.
+
+**Location**: `src/hooks/useSearchForm.js:4`
+
+```js useSearchForm.js
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+
+export const useSearchForm = ({
+  onTextFilter,
+  onSearch,
+  idTechnology,
+  idLocation,
+  idExperienceLevel,
+  idText
+}) => {
+  const [searchParams] = useSearchParams()
+  const timeoutId = useRef(null)
+  
+  // Refs for form elements
+  const inputRef = useRef(null)
+  const selectRefTechnology = useRef(null)
+  const selectRefLocation = useRef(null)
+  const selectRefExperienceLevel = useRef(null)
+  
+  const [searchText, setSearchText] = useState('')
+  
+  // ... (handlers and URL sync)
+  
+  return {
+    searchText,
+    handleSubmit,
+    handleTextChange,
+    handleClearFilters,
+    inputRef,
+    selectRefTechnology,
+    selectRefLocation,
+    selectRefExperienceLevel
+  }
+}
+```
+
+## URL Synchronization Patterns
+
+### Reading from URL
+
+Initialize state from URL parameters using lazy initialization:
+
+```jsx
+const [filters, setFilters] = useState(() => ({
+  technology: searchParams.get('technology') || '',
+  location: searchParams.get('type') || '',
+  experienceLevel: searchParams.get('level') || ''
+}))
+```
+
+<Note>
+  Using a function in `useState` ensures URL is only read once on mount, not on every render.
+</Note>
+
+### Writing to URL
+
+Synchronize state changes back to URL using `useEffect`:
+
+```jsx useFilters.js
+useEffect(() => {
+  setSearchParams(() => {
+    const params = new URLSearchParams()
+    
+    // Only add params with values
+    if (textToFilter) params.set('text', textToFilter)
+    if (filters.technology) params.set('technology', filters.technology)
+    if (filters.location) params.set('type', filters.location)
+    if (filters.experienceLevel) params.set('level', filters.experienceLevel)
+    if (currentPage > 1) params.set('page', currentPage)
+    
+    return params
+  })
+}, [filters, textToFilter, currentPage, setSearchParams])
+```
+
+<Tip>
+  Only include parameters with values to keep URLs clean. Empty filters are omitted.
+</Tip>
+
+### Bidirectional Sync Flow
+
+```mermaid
+graph LR
+    A[URL Params] -->|Read on mount| B[Local State]
+    B -->|User interaction| C[State Update]
+    C -->|useEffect sync| D[URL Update]
+    D -->|Browser navigation| A
+```
+
+## Filter State Management
+
+The `useFilters` hook demonstrates a complete state management pattern.
+
+### State Structure
+
+```jsx
+// Filter criteria
+const [filters, setFilters] = useState({
+  technology: '',      // e.g., 'react', 'vue'
+  location: '',        // Job type: 'remote', 'onsite'
+  experienceLevel: ''  // e.g., 'junior', 'senior'
+})
+
+// Text search
+const [textToFilter, setTextToFilter] = useState('')
+
+// Pagination
+const [currentPage, setCurrentPage] = useState(1)
+
+// API response
+const [jobs, setJobs] = useState([])
+const [total, setTotal] = useState(0)
+const [loading, setLoading] = useState(true)
+```
+
+### API Integration
+
+State changes trigger API requests via `useEffect`:
+
+```jsx useFilters.js
+useEffect(() => {
+  async function fetchJobs() {
+    try {
+      setLoading(true)
+      
+      // Build query parameters from state
+      const params = new URLSearchParams()
+      if (textToFilter) params.append('text', textToFilter)
+      if (filters.technology) params.append('technology', filters.technology)
+      if (filters.location) params.append('type', filters.location)
+      if (filters.experienceLevel) params.append('level', filters.experienceLevel)
+      
+      // Add pagination
+      const offset = (currentPage - 1) * RESULTS_PER_PAGE
+      params.append('limit', RESULTS_PER_PAGE)
+      params.append('offset', offset)
+      
+      // Fetch jobs
+      const response = await fetch(
+        `https://jscamp-api.vercel.app/api/jobs?${params.toString()}`
+      )
+      const json = await response.json()
+      
+      setJobs(json.data)
+      setTotal(json.total)
+    } catch (error) {
+      console.error('Error fetching jobs:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+  
+  fetchJobs()
+}, [filters, textToFilter, currentPage])
+```
+
+<Info>
+  The effect runs whenever filters, text, or page changes, keeping results synchronized with state.
+</Info>
+
+### State Update Handlers
+
+```jsx useFilters.js
+const handleSearch = (filters) => {
+  setFilters(filters)
+  setCurrentPage(1) // Reset to first page on filter change
+}
+
+const handleTextFilter = (newTextToFilter) => {
+  setTextToFilter(newTextToFilter)
+  setCurrentPage(1) // Reset to first page on search
+}
+
+const handlePageChange = (page) => {
+  setCurrentPage(page)
+}
+```
+
+<Warning>
+  Always reset `currentPage` to 1 when filters change to avoid showing empty results.
+</Warning>
+
+### Usage in Components
+
+```jsx Search.jsx
+import { useFilters } from '@/hooks/useFilters.js'
+
+function SearchPage() {
+  const {
+    jobs,
+    loading,
+    total,
+    totalPages,
+    currentPage,
+    textToFilter,
+    handlePageChange,
+    handleSearch,
+    handleTextFilter
+  } = useFilters()
+  
+  return (
+    <main>
+      <SearchFormSection
+        initialTextInput={textToFilter}
+        onSearch={handleSearch}
+        onTextFilter={handleTextFilter}
+      />
+      
+      {loading ? (
+        <JobCardSkeleton count={5} />
+      ) : (
+        <JobListings jobs={jobs} />
+      )}
+      
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
+    </main>
+  )
+}
+```
+
+## Form State with useSearchForm
+
+The `useSearchForm` hook manages complex form interactions.
+
+### Debounced Text Input
+
+Text input is debounced to reduce API calls:
+
+```jsx useSearchForm.js
+const handleTextChange = (event) => {
+  const text = event.target.value
+  setSearchText(text)
+  
+  // Cancel previous timeout
+  if (timeoutId.current) {
+    clearTimeout(timeoutId.current)
+  }
+  
+  // Debounce: wait 500ms before filtering
+  timeoutId.current = setTimeout(() => {
+    onTextFilter(text)
+  }, 500)
+}
+```
+
+<Tip>
+  500ms debounce provides responsive feedback while limiting API requests to one per half-second.
+</Tip>
+
+### Form Submission
+
+```jsx useSearchForm.js
+const handleSubmit = (event) => {
+  event.preventDefault()
+  
+  const formData = new FormData(event.currentTarget)
+  
+  // Don't submit on text input change
+  if (event.target.name === idText) {
+    return
+  }
+  
+  const filters = {
+    technology: formData.get(idTechnology),
+    location: formData.get(idLocation),
+    experienceLevel: formData.get(idExperienceLevel)
+  }
+  
+  onSearch(filters)
+}
+```
+
+### Syncing Form Fields with URL
+
+Form fields are synchronized when URL changes (e.g., browser back button):
+
+```jsx useSearchForm.js
+useEffect(() => {
+  const tech = searchParams.get('technology') || ''
+  const location = searchParams.get('type') || ''
+  const level = searchParams.get('level') || ''
+  
+  if (selectRefTechnology.current) {
+    selectRefTechnology.current.value = tech
+  }
+  if (selectRefLocation.current) {
+    selectRefLocation.current.value = location
+  }
+  if (selectRefExperienceLevel.current) {
+    selectRefExperienceLevel.current.value = level
+  }
+}, [searchParams])
+```
+
+<Note>
+  This ensures form state stays in sync with URL when users navigate via browser controls.
+</Note>
+
+### Clear Filters
+
+```jsx useSearchForm.js
+const handleClearFilters = (event) => {
+  event.preventDefault()
+  
+  // Clear state
+  onTextFilter('')
+  onSearch({
+    technology: '',
+    location: '',
+    experienceLevel: ''
+  })
+  
+  // Clear form fields
+  inputRef.current.value = ''
+  selectRefTechnology.current.value = ''
+  selectRefLocation.current.value = ''
+  selectRefExperienceLevel.current.value = ''
+  setSearchText('')
+}
+```
+
+## State Flow Example
+
+Here's a complete flow when a user filters jobs:
+
+<Steps>
+  <Step title="User selects technology filter">
+    User selects "React" from technology dropdown
+  </Step>
+  
+  <Step title="Form submission">
+    `handleSubmit` extracts form data and calls `onSearch({ technology: 'react' })`
+  </Step>
+  
+  <Step title="State update">
+    `handleSearch` in `useFilters` calls `setFilters({ technology: 'react' })` and `setCurrentPage(1)`
+  </Step>
+  
+  <Step title="URL synchronization">
+    `useEffect` in `useFilters` detects filter change and updates URL to `/search?technology=react`
+  </Step>
+  
+  <Step title="API request">
+    Another `useEffect` detects filter change and fetches jobs with new parameters
+  </Step>
+  
+  <Step title="UI update">
+    Component re-renders with new jobs, loading state updates accordingly
+  </Step>
+</Steps>
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Use lazy initialization for URL params">
+    Read URL parameters only once on mount:
+    
+    ```jsx
+    const [state, setState] = useState(() => 
+      searchParams.get('param') || defaultValue
+    )
+    ```
+  </Accordion>
+  
+  <Accordion title="Reset pagination on filter changes">
+    Always reset to page 1 when filters change:
+    
+    ```jsx
+    const handleSearch = (filters) => {
+      setFilters(filters)
+      setCurrentPage(1) // Important!
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Debounce text input">
+    Reduce API calls by debouncing text search:
+    
+    ```jsx
+    setTimeout(() => onTextFilter(text), 500)
+    ```
+  </Accordion>
+  
+  <Accordion title="Clean up timeouts">
+    Clear timeouts when component unmounts:
+    
+    ```jsx
+    useEffect(() => {
+      return () => {
+        if (timeoutId.current) {
+          clearTimeout(timeoutId.current)
+        }
+      }
+    }, [])
+    ```
+  </Accordion>
+  
+  <Accordion title="Only sync non-empty params to URL">
+    Keep URLs clean by excluding empty values:
+    
+    ```jsx
+    if (value) params.set('key', value)
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Advantages of This Approach
+
+<CardGroup cols={2}>
+  <Card title="No Global State" icon="circle-xmark">
+    Components remain independent and easier to test
+  </Card>
+  
+  <Card title="Shareable URLs" icon="share-nodes">
+    Any application state can be shared via URL
+  </Card>
+  
+  <Card title="Browser Integration" icon="browser">
+    Back/forward buttons work naturally without extra code
+  </Card>
+  
+  <Card title="Simple Mental Model" icon="brain">
+    URL is the single source of truth - easy to reason about
+  </Card>
+  
+  <Card title="Better Performance" icon="gauge-high">
+    No unnecessary re-renders from global context changes
+  </Card>
+  
+  <Card title="Persistent State" icon="bookmark">
+    State survives page refreshes via URL parameters
+  </Card>
+</CardGroup>
+
+## When to Use This Pattern
+
+This URL-based state management pattern works best for:
+
+- Search and filter interfaces
+- Paginated lists
+- Multi-step forms
+- Dashboard configurations
+- Any state that should be shareable or bookmarkable
+
+<Warning>
+  Don't store sensitive data in URL parameters - they're visible in browser history and logs.
+</Warning>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture Overview" href="./overview" icon="sitemap">
+    Understand the overall application architecture
+  </Card>
+  
+  <Card title="Routing" href="./routing" icon="route">
+    Learn about React Router setup and navigation
+  </Card>
+</CardGroup>

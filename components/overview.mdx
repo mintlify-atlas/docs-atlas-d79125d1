@@ -1,0 +1,154 @@
+---
+title: 'Components Overview'
+description: 'Learn about DevJobs React components, their design principles, and how to use them in your application'
+---
+
+## Introduction
+
+DevJobs is built with a modular component architecture that separates concerns and promotes reusability. All components are React functional components that follow modern best practices.
+
+## Component Categories
+
+### Layout Components
+- **Header** - Application header with navigation and branding
+- **Footer** - Application footer with copyright information
+
+### Job Display Components
+- **JobCard** - Individual job listing card with apply functionality
+- **JobListings** - Container component that renders a list of job cards
+
+### Search & Navigation
+- **SearchFormSection** - Complete search interface with filters
+- **Pagination** - Page navigation component for job listings
+
+### Utility Components
+- **Loading** - Skeleton loading states for job cards
+- **ErrorBoundary** - Error handling wrapper component
+
+## Design Principles
+
+### Single Responsibility
+Each component has a clear, focused purpose. For example, `JobCard` handles the display of a single job, while `JobListings` manages the collection.
+
+### Composition Over Configuration
+Components are designed to work together. The `JobListings` component uses `JobCard` internally, promoting consistency.
+
+### Controlled Components
+Interactive components like `Pagination` and `SearchFormSection` use callback props (`onPageChange`, `onSearch`) to communicate with parent components, keeping state management flexible.
+
+## Import Patterns
+
+All components are exported from a central index file for clean imports:
+
+```javascript
+// Import specific components
+import { Header, Footer, JobCard } from '@/components'
+
+// Import from individual files (also supported)
+import { Header } from '@/components/Header/Header.jsx'
+```
+
+## File Structure
+
+Components follow a consistent structure:
+
+```
+components/
+├── Header/
+│   └── Header.jsx
+├── JobCard/
+│   ├── JobCard.jsx
+│   └── jobCard.module.css
+├── Pagination/
+│   ├── Pagination.jsx
+│   └── Pagination.module.css
+└── index.js
+```
+
+Components with styling use CSS modules for scoped styles.
+
+## Available Components
+
+<CardGroup cols={2}>
+  <Card title="Header" icon="heading" href="/components/header">
+    Application header with navigation and logo
+  </Card>
+  <Card title="Footer" icon="rectangle-terminal" href="/components/footer">
+    Simple footer with copyright information
+  </Card>
+  <Card title="JobCard" icon="briefcase" href="/components/job-card">
+    Individual job listing card with apply button
+  </Card>
+  <Card title="JobListings" icon="list" href="/components/job-listings">
+    Container for rendering multiple job cards
+  </Card>
+  <Card title="Pagination" icon="arrows-left-right" href="/components/pagination">
+    Page navigation for job listings
+  </Card>
+  <Card title="SearchFormSection" icon="magnifying-glass" href="/components/search-form">
+    Search interface with filters
+  </Card>
+  <Card title="Loading" icon="spinner" href="/components/loading">
+    Skeleton loading states
+  </Card>
+  <Card title="ErrorBoundary" icon="triangle-exclamation" href="/components/error-boundary">
+    Error handling wrapper
+  </Card>
+</CardGroup>
+
+## Common Patterns
+
+### Using Job Data
+
+Most components expect job objects with this structure:
+
+```javascript
+{
+  id: "1",
+  titulo: "Senior React Developer",
+  empresa: "Tech Corp",
+  ubicacion: "Remoto",
+  descripcion: "We are looking for...",
+  data: {
+    modalidad: "remoto",
+    nivel: "senior",
+    technology: "react"
+  }
+}
+```
+
+### Event Handling
+
+Components use callback props for events:
+
+```javascript
+<Pagination 
+  currentPage={1}
+  totalPages={10}
+  onPageChange={(page) => console.log(page)}
+/>
+
+<SearchFormSection
+  onTextFilter={(text) => console.log(text)}
+  onSearch={(filters) => console.log(filters)}
+/>
+```
+
+## Best Practices
+
+1. **Import from index** - Use the central `@/components` import path
+2. **Pass required props** - Check component documentation for required props
+3. **Handle callbacks** - Implement callback functions for interactive components
+4. **Use ErrorBoundary** - Wrap sections of your app to handle errors gracefully
+5. **Show loading states** - Use the Loading component while fetching data
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="JobCard Component" icon="briefcase" href="/components/job-card">
+    Learn how to display individual job listings
+  </Card>
+  <Card title="SearchFormSection" icon="magnifying-glass" href="/components/search-form">
+    Implement job search functionality
+  </Card>
+</CardGroup>
