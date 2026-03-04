@@ -1,0 +1,272 @@
+---
+title: "Link Component"
+description: "React Router wrapper for consistent navigation"
+---
+
+## Overview
+
+The `Link` component is a thin wrapper around React Router's `Link` component, providing a consistent API for navigation throughout the DevJobs application. It uses `href` prop instead of `to` for better consistency with standard HTML anchor tags.
+
+## Location
+
+`/src/components/Link/Link.jsx`
+
+## Usage
+
+```jsx
+import { Link } from '@/components'
+
+function Navigation() {
+  return (
+    <nav>
+      <Link href="/">Home</Link>
+      <Link href="/search">Search Jobs</Link>
+      <Link href="/jobs/123">Job Details</Link>
+    </nav>
+  )
+}
+```
+
+## Props
+
+<ParamField path="href" type="string" required>
+  The path to navigate to. Can be an absolute path (starting with `/`) or a relative path.
+  
+  ```jsx
+  <Link href="/search">Search</Link>
+  <Link href="/jobs/456">View Job</Link>
+  ```
+</ParamField>
+
+<ParamField path="children" type="ReactNode" required>
+  The content to display inside the link (text, elements, etc.).
+  
+  ```jsx
+  <Link href="/search">
+    <span>Find Jobs</span>
+  </Link>
+  ```
+</ParamField>
+
+<ParamField path="className" type="string">
+  CSS class name(s) to apply to the link element.
+  
+  ```jsx
+  <Link href="/about" className="nav-link active">
+    About
+  </Link>
+  ```
+</ParamField>
+
+<ParamField path="...props" type="any">
+  Any additional props are passed through to the underlying React Router `Link` component.
+  
+  Supports all [React Router Link props](https://reactrouter.com/docs/en/v6/components/link) including:
+  - `state`: Pass state to the destination route
+  - `replace`: Replace current history entry instead of adding
+  - `reloadDocument`: Skip client-side routing
+</ParamField>
+
+## Implementation
+
+The Link component is a simple wrapper that maps the `href` prop to React Router's `to` prop:
+
+```jsx src/components/Link/Link.jsx
+import { Link as NavLink } from "react-router-dom"
+
+export const Link = ({ href, children, ...props }) => {
+  return (
+    <NavLink to={href} {...props}>
+      {children}
+    </NavLink>
+  )
+}
+```
+
+## Usage Examples
+
+<Tabs>
+  <Tab title="Basic Navigation">
+    ```jsx
+    import { Link } from '@/components'
+    
+    function Header() {
+      return (
+        <header>
+          <Link href="/">DevJobs</Link>
+          <Link href="/search">Browse Jobs</Link>
+        </header>
+      )
+    }
+    ```
+  </Tab>
+  
+  <Tab title="With Styling">
+    ```jsx
+    import { Link } from '@/components'
+    import styles from './Navigation.module.css'
+    
+    function Navigation() {
+      return (
+        <nav>
+          <Link href="/search" className={styles.navLink}>
+            Search
+          </Link>
+          <Link href="/about" className={styles.navLink}>
+            About
+          </Link>
+        </nav>
+      )
+    }
+    ```
+  </Tab>
+  
+  <Tab title="Dynamic Routes">
+    ```jsx
+    import { Link } from '@/components'
+    
+    function JobCard({ job }) {
+      return (
+        <article>
+          <h3>
+            <Link href={`/jobs/${job.id}`}>
+              {job.titulo}
+            </Link>
+          </h3>
+          <Link href={`/jobs/${job.id}`} className="details-link">
+            Ver detalles
+          </Link>
+        </article>
+      )
+    }
+    ```
+  </Tab>
+  
+  <Tab title="With State">
+    ```jsx
+    import { Link } from '@/components'
+    
+    function SearchResults({ jobs }) {
+      return (
+        <div>
+          {jobs.map(job => (
+            <Link 
+              key={job.id}
+              href={`/jobs/${job.id}`}
+              state={{ fromSearch: true }}
+            >
+              {job.titulo}
+            </Link>
+          ))}
+        </div>
+      )
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Why Use Link Instead of `<a>`?
+
+The `Link` component provides client-side navigation without full page reloads:
+
+<CardGroup cols={2}>
+  <Card title="Faster Navigation" icon="bolt">
+    Uses React Router's client-side routing for instant navigation without server round trips.
+  </Card>
+  
+  <Card title="State Preservation" icon="database">
+    Preserves React component state across navigation.
+  </Card>
+  
+  <Card title="History Management" icon="clock-rotate-left">
+    Properly integrates with browser history for back/forward navigation.
+  </Card>
+  
+  <Card title="Active Link Styling" icon="palette">
+    Can detect active routes for styling current page links.
+  </Card>
+</CardGroup>
+
+## Real Usage in DevJobs
+
+The Link component is used throughout the application:
+
+### In JobCard Component
+
+From `src/components/JobCard/JobCard.jsx:24`:
+
+```jsx
+<h3>
+  <Link className={styles.title} href={`/jobs/${job.id}`}>
+    {job.titulo}
+  </Link>
+</h3>
+```
+
+### In Detail Page Breadcrumb
+
+From `src/pages/Detail.jsx:124`:
+
+```jsx
+<nav className={styles.breadcrumb}>
+  <Link href="/search" className={styles.breadcrumbButton}>
+    Empleos
+  </Link>
+  <span className={styles.breadcrumbSeparator}>/</span>
+  <span className={styles.breadcrumbCurrent}>{job.titulo}</span>
+</nav>
+```
+
+## API Consistency
+
+The `href` prop provides consistency with standard HTML:
+
+```jsx
+// Standard HTML
+<a href="/search">Search</a>
+
+// DevJobs Link component
+<Link href="/search">Search</Link>
+
+// React Router native
+<Link to="/search">Search</Link>  // Different prop name
+```
+
+This wrapper makes the API more intuitive for developers familiar with HTML while maintaining React Router functionality.
+
+## Accessibility
+
+The Link component renders a semantic `<a>` tag, ensuring:
+
+- Keyboard navigation with Tab and Enter
+- Screen reader compatibility
+- Right-click "Open in new tab" support
+- Native browser context menu
+
+## Related Components
+
+<CardGroup cols={2}>
+  <Card title="Header" icon="heading" href="/components/header">
+    Uses Link for main navigation
+  </Card>
+  
+  <Card title="JobCard" icon="briefcase" href="/components/job-card">
+    Uses Link for job detail navigation
+  </Card>
+</CardGroup>
+
+## Related Documentation
+
+<CardGroup cols={2}>
+  <Card title="Routing" icon="route" href="/architecture/routing">
+    Learn about the application's routing structure
+  </Card>
+  
+  <Card title="useRouter Hook" icon="hook" href="/hooks/use-router">
+    Programmatic navigation alternative
+  </Card>
+</CardGroup>
+
+<Note>
+The Link component is exported from the main components index (`@/components`) for convenient importing throughout the application.
+</Note>

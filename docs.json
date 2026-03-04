@@ -52,6 +52,7 @@
           "components/pagination",
           "components/search-form",
           "components/loading",
+          "components/link",
           "components/error-boundary"
         ]
       },
