@@ -1,0 +1,93 @@
+{
+  "projectType": "frontend",
+  "projectName": "DevJobs",
+  "projectDescription": "A React-based job board platform for developers to search and browse developer job opportunities across different countries.",
+  "theme": "palm",
+  "primaryColor": "#fbc926",
+  "lightColor": "#8c73fa",
+  "darkColor": "#040404",
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get Started",
+        "pages": [
+          "introduction",
+          "quickstart",
+          "installation"
+        ]
+      },
+      {
+        "group": "Architecture",
+        "pages": [
+          "architecture/overview",
+          "architecture/routing",
+          "architecture/state-management"
+        ]
+      },
+      {
+        "group": "Components",
+        "pages": [
+          "components/overview",
+          "components/header",
+          "components/footer",
+          "components/job-card",
+          "components/job-listings",
+          "components/pagination",
+          "components/search-form",
+          "components/loading",
+          "components/error-boundary"
+        ]
+      },
+      {
+        "group": "Custom Hooks",
+        "pages": [
+          "hooks/overview",
+          "hooks/use-filters",
+          "hooks/use-router",
+          "hooks/use-search-form"
+        ]
+      },
+      {
+        "group": "Pages",
+        "pages": [
+          "pages/home",
+          "pages/search",
+          "pages/detail"
+        ]
+      },
+      {
+        "group": "Development",
+        "pages": [
+          "development/project-structure",
+          "development/contributing"
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Browse and search developer job listings",
+    "Filter jobs by technology, location, and experience level",
+    "Pagination support for large result sets",
+    "Detailed job view with markdown content",
+    "Client-side routing with React Router",
+    "Custom React hooks for state management",
+    "Responsive component architecture",
+    "Error boundaries for graceful error handling"
+  ],
+  "publicApiSurface": [
+    "Header",
+    "Footer",
+    "JobCard",
+    "JobListings",
+    "Pagination",
+    "SearchFormSection",
+    "Loading",
+    "PageSkeleton",
+    "JobDetailSkeleton",
+    "Link",
+    "ErrorBoundary",
+    "useFilters",
+    "useRouter",
+    "useSearchForm"
+  ]
+}
